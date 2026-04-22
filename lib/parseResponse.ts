@@ -1,41 +1,42 @@
 export interface CheckResult {
   score: number;
+  archetype: string;
   verdict: string;
   roast: string;
-  upgrades: string[];
+  scoreReason: string[];
+  missions: string[];        // renamed from upgrades
 }
 
 export function parseAIResponse(text: string): CheckResult {
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
 
-  let score = 50;
-  let verdict = "Side Character";
-  let roast = "";
-  const upgrades: string[] = [];
+  let score = 50, archetype = "The Almost There", verdict = "Side Character", roast = "";
+  let section: "none" | "why" | "missions" = "none";
+  const scoreReason: string[] = [];
+  const missions: string[] = [];
 
   for (const line of lines) {
-    if (/^score:/i.test(line)) {
-      const m = line.match(/(\d+)/);
-      if (m) score = Math.min(100, Math.max(0, parseInt(m[1])));
-    } else if (/^verdict:/i.test(line)) {
-      verdict = line.replace(/^verdict:\s*/i, "").trim();
-    } else if (/^roast:/i.test(line)) {
-      roast = line.replace(/^roast:\s*/i, "").trim();
-    } else if (/^[•\-\*]\s/.test(line)) {
-      upgrades.push(line.replace(/^[•\-\*]\s+/, "").trim());
+    if (/^score:/i.test(line))          { const m = line.match(/(\d+)/); if (m) score = Math.min(100, Math.max(0, +m[1])); }
+    else if (/^archetype:/i.test(line)) { archetype = line.replace(/^archetype:\s*/i, "").trim(); }
+    else if (/^verdict:/i.test(line))   { verdict = line.replace(/^verdict:\s*/i, "").trim(); }
+    else if (/^roast:/i.test(line))     { roast = line.replace(/^roast:\s*/i, "").trim(); }
+    else if (/^why:/i.test(line))       { section = "why"; }
+    else if (/^missions:/i.test(line))  { section = "missions"; }
+    else if (/^[•\-\*]\s/.test(line))  {
+      const item = line.replace(/^[•\-\*]\s+/, "").trim();
+      if (section === "why") scoreReason.push(item);
+      else if (section === "missions") missions.push(item);
     }
   }
 
   return {
-    score,
-    verdict,
+    score, archetype, verdict,
     roast: roast || "You exist. That's both the problem and the plot.",
-    upgrades: upgrades.length
-      ? upgrades
-      : [
-          "Set one boundary today and actually stick to it",
-          "Do something just for yourself, no justification needed",
-          "Put the phone down for 30 mins and actually be somewhere",
-        ],
+    scoreReason,
+    missions: missions.length ? missions : [
+      "Write down your top priority and work on it for 25 minutes — start right now",
+      "Send the message or make the call you've been putting off — do it before tonight",
+      "Close everything and do one thing fully before opening anything else",
+    ],
   };
 }

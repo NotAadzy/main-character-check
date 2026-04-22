@@ -106,6 +106,9 @@ export default function ShareModal({ result, onClose }: Props) {
           <div style={{ fontSize: "0.75rem", color: "#555", letterSpacing: "0.1em", marginTop: "0.25rem" }}>
             /100 · MAIN CHARACTER CHECK
           </div>
+          <div style={{ fontSize: "0.7rem", color: "#a855f7", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", margin: "0.4rem 0" }}>
+                      {result.archetype}
+          </div>
           <div style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.15em", margin: "0.75rem 0", color }}>
             {result.verdict.toUpperCase()}
           </div>
